@@ -1,0 +1,28 @@
+၁။ Models/      Product, User
+      ↑ ဘာမှ မမှီခိုဘူး။ Data ပုံစံသက်သက်ပဲ
+၂။ Dtos/        CreateProductRequest, AuthRequest
+      ↑ ဘာမှ မမှီခိုဘူး။ အပြင်က ဝင်လာမယ့် ပုံစံ
+၃။ Data/        AppDbContext
+      ↑ Models ကို သုံးတယ် (table ဖြစ်မယ့် ပုံစံ)
+၄။ Services/    ProductService
+      ↑ Data + Models ကို သုံးတယ် (database အလုပ်)
+၅။ Endpoints/   AuthEndpoints, ProductEndpoints
+      ↑ Dtos + Services/Data ကို သုံးတယ် (အပြင်နဲ့ စကားပြောတာ)
+၆။ Program.cs
+      ↑ အားလုံးကို ချိတ်တယ် (wiring)
+
+ချိတ်ဆက်ပုံကို မြှားနဲ့ ကြည့်ရင်:
+Program.cs ──register──> AppDbContext, ProductService, PasswordHasher
+Program.cs ──map───────> AuthEndpoints, ProductEndpoints
+
+ProductEndpoints ──ခေါ်──> ProductService ──ခေါ်──> AppDbContext ──> PostgreSQL
+AuthEndpoints ────ခေါ်──> AppDbContext ──> PostgreSQL
+
+Request တစ်ခု ဝင်လာတဲ့ လမ်းကြောင်း — ဥပမာ POST /products:
+curl → ProductEndpoints (token စစ်, validation စစ်)
+     → ProductService.AddAsync()
+     → AppDbContext.SaveChangesAsync()
+     → PostgreSQL Products table
+
+ဘာကြောင့် ဒီလို ခွဲတာလဲ — တစ်နေရာ ပြင်ရင် တစ်ဖိုင်ပဲ ထိတယ်။ Database ပြောင်းရင် Data/ ပဲ ပြင်ရတယ်၊ 
+endpoint တွေ မထိဘူး။ Day 2 ကနေ Day 3 ပြောင်းတုန်းက endpoint မပြောင်းခဲ့တာ အဲဒီအကျိုးပဲ။
